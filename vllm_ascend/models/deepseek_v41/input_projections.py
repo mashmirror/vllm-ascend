@@ -111,7 +111,7 @@ def project_qkv(hidden_states, weight, weight_scale, *, prefill_quantize=None, p
         scale = scale.contiguous().view(torch.uint8).flatten(1).view(torch.int16).T.contiguous().T
         packed = (quantized, scale)
     combined = hidden_states.new_empty((rows, Q_A_WIDTH + SWA_KV_WIDTH))
-    load_deepgemm().fp8_fp4_gemm_nt(packed, (weight, weight_scale), combined, recipe=(1, 1, MX_GROUP_SIZE))
+    load_deepgemm().fp8_gemm_nt(packed, (weight, weight_scale), combined, recipe=(1, 1, MX_GROUP_SIZE))
     return combined.split((Q_A_WIDTH, SWA_KV_WIDTH), dim=-1)
 
 
